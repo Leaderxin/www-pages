@@ -106,7 +106,7 @@ kbd{background:#fff;border:1px solid var(--color-border);border-radius:5px;paddi
 .icon-btn.danger:hover{background:#FEF2F2;border-color:#FECACA;color:var(--color-destructive)}
 
 /* ── 表格 ────────────────────────────────────────────────── */
-.table-wrap{background:#fff;border:1px solid var(--color-border);border-radius:var(--radius);overflow:hidden}
+.table-wrap{background:#fff;border:1px solid var(--color-border);border-radius:var(--radius);overflow-x:auto}
 .items{width:100%;min-width:900px;table-layout:fixed;border-collapse:collapse;font-size:14px}
 .items .col-name{width:29%}
 .items .col-desc{width:27%}
@@ -195,7 +195,7 @@ kbd{background:#fff;border:1px solid var(--color-border);border-radius:5px;paddi
 @keyframes toast-in{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
 
 /* ── 响应式 ──────────────────────────────────────────────── */
-@media (max-width:1200px){
+@media (max-width:1440px){
   .shell{grid-template-columns:232px minmax(0,1fr);grid-template-areas:"sidebar main" "sidebar detail"}
   .detail{border-left:1px solid var(--color-border);border-top:1px solid var(--color-border)}
   .detail-grid{grid-template-columns:repeat(4,1fr)}
