@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="标准正态分布表 Φ(z)（z = 0.00–3.99）＋可交互查表器：输入 z 出概率、输入概率反查 z，附对称性与常用锚点。">
+<title>标准正态分布表 Φ(z) + 查表器</title>
+<style>
+:root{
+  --primary:#2563EB; --primary-dark:#1D4ED8; --on-primary:#fff;
+  --accent:#D97706; --ok:#047857; --bad:#DC2626;
+  --bg:#F8FAFC; --fg:#0F172A; --card:#fff; --muted:#F1F5FD; --muted-fg:#475569;
+  --border:#E4ECFC; --radius:12px;
+  --font:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:16px;line-height:1.65;-webkit-text-size-adjust:100%}
+.wrap{scroll-margin-top:64px;max-width:960px;margin:0 auto;padding:20px 16px 56px}
+h1{font-size:22px;line-height:1.35;margin:6px 0 6px}
+.lead{margin:0 0 18px;color:var(--muted-fg);font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin:0 0 16px;scroll-margin-top:64px}
+h2{font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+h2 .num{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--primary);color:var(--on-primary);font-size:13px;font-weight:700;flex:none}
+p{margin:0 0 10px}
+ul,ol{margin:0 0 10px;padding-left:22px}
+li{margin:4px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;background:var(--muted);color:var(--muted-fg);padding:1px 5px;border-radius:5px}
+.formula{background:var(--muted);border-left:3px solid var(--primary);border-radius:8px;padding:12px 14px;margin:12px 0;
+  font-family:ui-monospace,Menlo,monospace;font-size:14px;overflow-x:auto;white-space:pre}
+.panel{background:#FCFDFF;border:1px solid var(--border);border-radius:10px;padding:14px;margin:12px 0}
+.ctl{display:grid;gap:10px}
+.ctl label{display:flex;justify-content:space-between;font-size:13.5px;color:var(--muted-fg);gap:10px;align-items:center}
+.ctl input[type=range]{width:100%;accent-color:var(--primary);height:28px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.field{display:grid;gap:4px;font-size:13px;color:var(--muted-fg)}
+.field input{padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:15px;font-family:inherit;width:130px}
+.field input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+.out{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.out div{background:var(--muted);border-radius:9px;padding:10px 12px}
+.out .k{font-size:12px;color:var(--muted-fg)}
+.out .v{font-size:16.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.hint{margin:10px 0 0;font-size:13px;color:var(--muted-fg)}
+.table-scroll{overflow:auto;-webkit-overflow-scrolling:touch;max-height:min(72vh,620px);margin:10px 0;border:1px solid var(--border);border-radius:9px}
+table.norm{border-collapse:collapse;width:100%;min-width:660px;font-size:13.5px;font-variant-numeric:tabular-nums}
+table.norm th,table.norm td{border-bottom:1px solid var(--border);padding:6px 8px;text-align:center;white-space:nowrap}
+table.norm thead th{background:var(--muted);color:var(--muted-fg);font-weight:600;font-size:12.5px;position:sticky;top:0;z-index:2;box-shadow:0 1px 0 var(--border)}
+table.norm tbody th{background:var(--muted);color:var(--muted-fg);font-weight:600;text-align:center}
+table.norm td{cursor:pointer}
+table.norm td:hover{background:#EFF6FF}
+table.norm td.sel{background:var(--primary);color:#fff;font-weight:700}
+table.norm tbody tr:last-child th,table.norm tbody tr:last-child td{border-bottom:0}
+.tiny{font-size:12px;color:var(--muted-fg)}
+.key{background:#EFF6FF;border:1px solid #DBEAFE;border-radius:9px;padding:12px 14px;font-size:14.5px}
+.key b{color:var(--primary-dark)}
+footer{margin-top:22px;font-size:12.5px;color:var(--muted-fg);line-height:1.7}
+a{color:var(--primary)}
+@media (max-width:560px){
+  .out{grid-template-columns:1fr 1fr}
+  h1{font-size:19px}
+  table.norm{font-size:12.5px;min-width:600px}
+  table.norm th,table.norm td{padding:5px 6px}
+}
+</style>
+</head>
+<body><div id="__list_back_bar" style="position:sticky;top:0;z-index:2147483647;display:flex;align-items:center;gap:10px;margin:0 0 4px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:#0F172A;color:#fff;box-shadow:0 2px 10px rgba(15,23,42,.18);font:600 14px/1 -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;"><a id="__list_back" href="../" style="display:inline-flex;align-items:center;gap:7px;color:#fff;text-decoration:none;padding:4px 2px;min-height:32px">← 返回列表</a><span style="margin-left:auto;font-weight:500;font-size:12.5px;color:#94A3B8">静态页站点</span></div>
+<div class="wrap">
+
+  <h1>标准正态分布表 Φ(z) ＋ 查表器</h1>
+  <p class="lead">Φ(z) 是「标准正态曲线下、z 左边那块面积」，也就是随机取一个值落在 z 以下的概率。下面这张表把面积算成了 4 位小数——你不用会积分，会查就行。</p>
+
+  <section class="card">
+    <h2><span class="num">1</span>怎么用这张表</h2>
+    <div class="formula">Φ(z) = 从 −∞ 到 z 的 (1/√(2π))·e^(−t²/2) dt = P(Z ≤ z)</div>
+    <ul>
+      <li><b>表给的是 Φ(z)</b>，z 由「行（个位＋十分位）＋列（百分位）」拼出来：查 z = 1.96 → 行 <code>1.9</code>、列 <code>0.06</code> → <b>0.9750</b>。</li>
+      <li><b>负的 z 不用另找表</b>，用对称性：Φ(−z) = 1 − Φ(z)。例：Φ(−0.10) = 1 − 0.5398 = 0.4602。</li>
+      <li><b>只要「0 到 z 之间」那段面积</b>（很多教材的 A(z)）：A(z) = Φ(z) − 0.5。例：z = 0.10 → 0.0398。</li>
+      <li><b>「z 右边」的面积</b>（上侧尾概率）：1 − Φ(z)。例：z = 1.645 → 1 − 0.9500 = 5%。</li>
+    </ul>
+    <div class="key">记三个锚点就够日常用了：<b>Φ(0) = 0.5</b>、<b>Φ(1) = 0.8413</b>、<b>Φ(2) = 0.9772</b>（±1σ ≈ 68%、±2σ ≈ 95%）。</div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">2</span>查表器：给 z 出概率</h2>
+    <div class="panel">
+      <div class="ctl">
+        <label for="z">z（门槛离均值几个标准差） <output id="zOut">0.10</output></label>
+        <input id="z" type="range" min="-4" max="4" step="0.01" value="0.10">
+      </div>
+      <div class="row" style="margin-top:10px">
+        <div class="field"><label for="zNum">直接输入 z</label>
+          <input id="zNum" type="number" step="0.01" min="-6" max="6" value="0.10"></div>
+        <div class="field"><label for="pNum">或输入概率，反查 z</label>
+          <input id="pNum" type="number" step="0.0001" min="0.5001" max="0.9999" value="0.95"></div>
+      </div>
+      <div class="out">
+        <div><div class="k">Φ(z)（z 左边）</div><div class="v" id="phi">0.5398</div></div>
+        <div><div class="k">z 右边 1 − Φ(z)</div><div class="v" id="tail">0.4602</div></div>
+        <div><div class="k">双侧 2×(1 − Φ(z))</div><div class="v" id="two">0.9203</div></div>
+        <div><div class="k">0 到 z 的面积</div><div class="v" id="area">0.0398</div></div>
+      </div>
+      <p class="hint" id="locate">—</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">3</span>Φ(z) 表（z = 0.00 ~ 3.99）</h2>
+    <p class="tiny">点任意一格把它送进上面的查表器；同一行/列可对照。表中的数用 erf 的经典近似（Abramowitz &amp; Stegun 7.1.26）现算，与印刷表到第 4 位一致。</p>
+    <div class="table-scroll">
+      <table class="norm" id="tbl">
+        <thead><tr id="headrow"><th>z</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <p class="tiny">超过 3.99 时：1 − Φ(4.00) ≈ 3.2×10⁻⁵，肉眼可以当 1 用。</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">4</span>常用分位点（反过来查）</h2>
+    <table>
+      <thead><tr><th>置信水平</th><th>双侧 z</th><th>单侧（上尾）z</th><th>读作</th></tr></thead>
+      <tbody>
+        <tr><td>90%</td><td>1.645</td><td>1.282</td><td>90% 的情况落在 ±1.645σ 内</td></tr>
+        <tr><td>95%</td><td>1.960</td><td>1.645</td><td>最常用的 1.96</td></tr>
+        <tr><td>99%</td><td>2.576</td><td>2.326</td><td>「3σ 之外几乎不会发生」的由来</td></tr>
+      </tbody>
+    </table>
+    <p class="hint">上面的「反查」框就是干这件事：输入 0.975 → 得 z = 1.9600；输入 0.95 → 1.6449。</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">5</span>它和「二项分布的正态近似」什么关系</h2>
+    <p>把二项分布看成钟形曲线时：均值是 n×p，标准差是 √(np(1−p))，然后把门槛换成 z =（门槛 − 0.5 − 均值）÷ 标准差（减 0.5 是连续性修正），最后拿这张表查 Φ。</p>
+    <p>例：n = 100、p = 0.55、门槛 55 次 → z = (55 − 0.5 − 55) ÷ 4.9749 = −0.10 → 1 − Φ(−0.10) = Φ(0.10) = <b>0.5398</b>，即约 <b>54%</b>（精确 54.13%）。</p>
+    <p>完整推演与滑块演示见：<a href="course-03-normal-approx.html">复习 03 · 正态近似</a></p>
+  </section>
+
+  <footer>
+    <p><b>算法与来源：</b>表中数值由误差函数 erf 的经典近似（Abramowitz &amp; Stegun, <i>Handbook of Mathematical Functions</i>, 7.1.26，误差 ≤ 1.5×10⁻⁷）在浏览器里现算，Φ(z) = ½(1 + erf(z/√2))；分位点用二分法反解到 4 位小数。印刷版标准正态表由数值积分生成，与这里的第 4 位小数一致。</p>
+    <p><b>证据等级：</b>Φ 的定义与对称性、锚点值为教科书级；erf 近似式为工程手册级（有误差界）；本页所有数字均为页面内实时计算。</p>
+  </footer>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+// erf 近似（Abramowitz & Stegun 7.1.26，误差 ≤ 1.5e-7）
+function erf(x) {
+  const s = x < 0 ? -1 : 1;
+  x = Math.abs(x);
+  const t = 1 / (1 + 0.3275911 * x);
+  const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+  return s * y;
+}
+const Phi = z => 0.5 * (1 + erf(z / Math.SQRT2));
+const f4 = v => v.toFixed(4);
+
+// ── 表：z = 0.00 ~ 3.99 ──
+const head = $('headrow'), body = $('tbody');
+for (let c = 0; c <= 9; c++) {
+  const th = document.createElement('th');
+  th.textContent = '0.0' + c;
+  head.appendChild(th);
+}
+const cells = {};
+for (let r = 0; r <= 39; r++) {
+  const tr = document.createElement('tr');
+  const th = document.createElement('th');
+  th.textContent = (Math.floor(r / 10)) + '.' + (r % 10);
+  tr.appendChild(th);
+  for (let c = 0; c <= 9; c++) {
+    const z = Math.round((r / 10 + c / 100) * 100) / 100;
+    const td = document.createElement('td');
+    td.textContent = f4(Phi(z));
+    td.dataset.z = z.toFixed(2);
+    td.addEventListener('click', () => { setZ(z, true); });
+    cells[z.toFixed(2)] = td;
+    tr.appendChild(td);
+  }
+  body.appendChild(tr);
+}
+
+let selected = null;
+function setZ(z, fromTable) {
+  z = Math.max(-6, Math.min(6, Number(z) || 0));
+  $('z').value = z;
+  $('zNum').value = (+z.toFixed(2));
+  $('zOut').textContent = (z >= 0 ? '' : '') + (+z.toFixed(2));
+  const p = Phi(z);
+  $('phi').textContent = f4(p);
+  $('tail').textContent = f4(1 - p);
+  $('two').textContent = f4(2 * (1 - Phi(Math.abs(z))));
+  $('area').textContent = f4(Math.abs(p - 0.5));
+  // 表里定位（|z| ≤ 3.99，两位小数）
+  if (selected) { selected.classList.remove('sel'); selected = null; }
+  const key = Math.abs(z).toFixed(2);
+  if (Math.abs(z) <= 3.99) {
+    const inTable = Phi(Math.abs(z));
+    const row = Math.floor(Math.abs(z) * 10) / 10, col = Math.round((Math.abs(z) - row) * 100);
+    $('locate').innerHTML = Math.abs(z) < 0.005
+      ? 'z = 0 → Φ(0) = 0.5000（正好在均值上，两边各一半）'
+      : `查表定位：行 <b>${row.toFixed(1)}</b> ＋ 列 <b>0.0${col}</b> → Φ(${key}) = <b>${f4(inTable)}</b>`
+        + (z < 0 ? `；z 是负的，用对称性：Φ(−${key}) = 1 − ${f4(inTable)} = <b>${f4(1 - inTable)}</b>` : '');
+    if (cells[key]) { selected = cells[key]; selected.classList.add('sel'); }
+  } else {
+    $('locate').textContent = '|z| 超过 3.99，表里没有这一格——尾概率已经小于万分之一，直接当 1（或 0）处理即可。';
+  }
+}
+
+// ── 反查：给概率出 z（二分法）──
+function invPhi(p) {
+  if (!(p > 0) || !(p < 1)) return NaN;
+  let lo = -8, hi = 8;
+  for (let i = 0; i < 80; i++) {
+    const mid = (lo + hi) / 2;
+    if (Phi(mid) < p) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+$('z').addEventListener('input', e => setZ(Number(e.target.value)));
+$('zNum').addEventListener('input', e => {
+  const v = parseFloat(e.target.value);
+  if (Number.isFinite(v)) setZ(v);
+});
+$('pNum').addEventListener('input', e => {
+  const p = parseFloat(e.target.value);
+  if (!(p > 0.5 && p < 1)) return;
+  const z = invPhi(p);
+  setZ(z);
+  $('locate').innerHTML = `反查：Φ(z) = <b>${p}</b> → z = <b>${z.toFixed(4)}</b>（表里查行 ${(Math.floor(z*10)/10).toFixed(1)} 列 0.0${Math.round((z-Math.floor(z*10)/10)*100)}，得到 Φ(z) ≈ ${f4(Phi(Math.round(z*100)/100))}）`;
+});
+
+setZ(0.10);
+</script>
+</body>
+</html>
