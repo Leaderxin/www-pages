@@ -1,0 +1,35 @@
+name: refresh items.json
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'pages/**'
+      - 'meta.json'
+      - 'scripts/build_items.py'
+      - '.github/workflows/build-items.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0        # 需要完整历史来取「首次提交 / 最近提交」时间
+      - name: Generate items.json
+        run: python3 scripts/build_items.py
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add items.json
+          if git diff --cached --quiet; then
+            echo "items.json 无变化"
+          else
+            git commit -m "chore: refresh items.json"
+            git push
+          fi

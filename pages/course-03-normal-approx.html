@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="正态近似复习：不用查表，用「均值 ± 标准差」估算概率。含可拖动滑块与钟形曲线、与精确二项分布的对照，及 3 道小练习。">
+<title>复习 03 · 正态近似：用「均值 ± 标准差」估算概率</title>
+<style>
+:root{
+  --primary:#2563EB; --primary-dark:#1D4ED8; --on-primary:#fff;
+  --accent:#D97706; --ok:#047857; --bad:#DC2626;
+  --bg:#F8FAFC; --fg:#0F172A; --card:#fff; --muted:#F1F5FD; --muted-fg:#475569;
+  --border:#E4ECFC; --radius:12px;
+  --font:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:16px;line-height:1.65;-webkit-text-size-adjust:100%}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 56px}
+header.top{display:flex;align-items:center;gap:10px;margin:6px 0 14px}
+.badge{background:var(--muted);color:var(--muted-fg);border-radius:999px;padding:3px 10px;font-size:12.5px}
+h1{font-size:22px;line-height:1.35;margin:0 0 6px}
+.lead{margin:0 0 18px;color:var(--muted-fg);font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin:0 0 16px}
+h2{font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+h2 .num{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--primary);color:var(--on-primary);font-size:13px;font-weight:700;flex:none}
+p{margin:0 0 10px}
+ul,ol{margin:0 0 10px;padding-left:22px}
+li{margin:4px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;background:var(--muted);color:var(--muted-fg);padding:1px 5px;border-radius:5px}
+.formula{background:var(--muted);border-left:3px solid var(--primary);border-radius:8px;padding:12px 14px;margin:12px 0;
+  font-family:ui-monospace,Menlo,monospace;font-size:14.5px;overflow-x:auto;white-space:pre}
+.panel{background:#FCFDFF;border:1px solid var(--border);border-radius:10px;padding:14px;margin:12px 0}
+.ctl{display:grid;gap:10px}
+.ctl label{display:flex;justify-content:space-between;font-size:13.5px;color:var(--muted-fg);gap:10px;align-items:center}
+.ctl input[type=range]{width:100%;accent-color:var(--primary);height:28px}
+canvas{width:100%;height:180px;display:block;margin-top:10px;background:#fff;border:1px solid var(--border);border-radius:9px}
+.out{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+.out div{background:var(--muted);border-radius:9px;padding:10px 12px}
+.out .k{font-size:12px;color:var(--muted-fg)}
+.out .v{font-size:16.5px;font-weight:700;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}
+th,td{border-bottom:1px solid var(--border);padding:7px 10px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+thead th{background:var(--muted);color:var(--muted-fg);font-weight:600;font-size:12.5px}
+details{border:1px solid var(--border);border-radius:9px;padding:10px 12px;margin:8px 0;background:#fff}
+details[open]{background:#F9FBFF}
+summary{cursor:pointer;font-weight:600;font-size:14.5px}
+details .ans{margin-top:8px;font-size:14.5px;color:#111827}
+.key{background:#EFF6FF;border:1px solid #DBEAFE;border-radius:9px;padding:12px 14px;font-size:14.5px}
+.key b{color:var(--primary-dark)}
+.ruler{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.ruler div{background:var(--muted);border-radius:9px;padding:10px 12px;font-size:14px}
+.ruler b{font-variant-numeric:tabular-nums}
+footer{margin-top:22px;font-size:12.5px;color:var(--muted-fg);line-height:1.7}
+a{color:var(--primary)}
+@media (max-width:560px){.out{grid-template-columns:1fr 1fr} h1{font-size:19px}.ruler{grid-template-columns:1fr}}
+</style>
+</head>
+<body><div id="__list_back_bar" style="position:sticky;top:0;z-index:2147483647;display:flex;align-items:center;gap:10px;margin:0 0 4px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:#0F172A;color:#fff;box-shadow:0 2px 10px rgba(15,23,42,.18);font:600 14px/1 -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;"><a id="__list_back" href="../" style="display:inline-flex;align-items:center;gap:7px;color:#fff;text-decoration:none;padding:4px 2px;min-height:32px">← 返回列表</a><span style="margin-left:auto;font-weight:500;font-size:12.5px;color:#94A3B8">静态页站点</span></div>
+<div class="wrap">
+  <header class="top"><span class="badge">复习 03 / 3</span><span class="badge">大学 · 概率统计</span></header>
+  <h1>正态近似：不用查表，用「均值 ± 标准差」估个大概</h1>
+  <p class="lead">上一篇那个 46% 还有第二种算法：把二项分布当成一条钟形曲线，量一量门槛离均值几个标准差。这一页让你不查表也能算。</p>
+
+  <section class="card">
+    <h2><span class="num">1</span>为什么可以画成钟形</h2>
+    <p>做很多次独立试验时，「成功次数」的概率分布会越来越像一条对称的钟形曲线（这就是<b>中心极限定理</b>的日常版本）。次数越多，越像。</p>
+    <p>钟形曲线只要两个数就定死了：</p>
+    <div class="formula">均值 = n × p
+标准差 = √( n × p × (1 − p) )
+
+例：n=100、p=0.55 → 均值 = 55，标准差 = √(100×0.55×0.45) ≈ 4.97</div>
+    <p>这两个数各说一句话：<b>均值</b>告诉你「大概会成功多少次」，<b>标准差</b>告诉你「通常会偏离均值多少」。</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">2</span>三条只记这个就够的刻度</h2>
+    <div class="ruler">
+      <div>离均值 <b>1 个标准差以内</b> → 约 <b>68%</b> 的情况</div>
+      <div>离均值 <b>2 个标准差以内</b> → 约 <b>95%</b> 的情况</div>
+      <div><b>高于</b>均值 1 个标准差 → 只剩约 <b>16%</b></div>
+      <div><b>高于</b>均值 1.64 个标准差 → 约 <b>5%</b></div>
+    </div>
+    <p>算术一律是这样：<b>（门槛 − 均值）÷ 标准差 = 几个标准差</b>，然后对刻度。</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">3</span>自己动手</h2>
+    <p>调 n、p、门槛 k，看「几个标准差」和两种算法的差别。</p>
+    <div class="panel">
+      <div class="ctl">
+        <label for="n">试验次数 n <output id="nOut">100</output></label>
+        <input id="n" type="range" min="10" max="200" step="10" value="100">
+        <label for="p">每次成功率 p <output id="pOut">55%</output></label>
+        <input id="p" type="range" min="5" max="95" step="1" value="55">
+        <label for="k">门槛 k（算「至少 k 次」） <output id="kOut">56</output></label>
+        <input id="k" type="range" min="0" max="200" step="1" value="56">
+      </div>
+      <canvas id="chart" width="1600" height="360"></canvas>
+      <div class="out">
+        <div><div class="k">均值 n×p</div><div class="v" id="mean">—</div></div>
+        <div><div class="k">标准差</div><div class="v" id="sd">—</div></div>
+        <div><div class="k">门槛＝均值 +几σ</div><div class="v" id="z">—</div></div>
+        <div><div class="k">至少 k 次（近似）</div><div class="v" id="approx">—</div></div>
+      </div>
+      <p id="exact" style="margin:10px 0 0;font-size:13.5px;color:var(--muted-fg)"></p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">4</span>把 46% 重算一遍</h2>
+    <p>n=100、p=0.55、门槛 56 次：均值 55、标准差 4.97，门槛只比均值高 0.75 次，也就是 0.10 个标准差。刻度里「高于均值 0.10 个标准差」的概率约 <b>46%</b>——和上一篇精确算出来的 46.13% 几乎一样。</p>
+    <p>换句话说：<b>门槛几乎压在均值上，所以结果就是抛硬币。</b>这就是那篇最想让你记住的一点。</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">5</span>记住这一句</h2>
+    <div class="key"><b>均值告诉你「该是几次」，标准差告诉你「能歪多少」；门槛离均值几个标准差，就决定了概率多大。</b>σ 以内 ≈ 68%，2σ 以内 ≈ 95%，这两条够日常判断用了。</div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">6</span>三道小练习</h2>
+    <details><summary>① n=100、p=0.5，至少赢 60 次的概率大约多少？</summary>
+      <div class="ans">均值 50、标准差 5。(60 − 0.5 − 50) ÷ 5 = 1.9 个标准差 → 约 <b>2.9%</b>（精确值 2.84%）。那个 0.5 是下面第 ③ 题说的修正。</div></details>
+    <details><summary>② 「标准差 4.97」这句人话是什么意思？</summary>
+      <div class="ans">「赢的场数通常在 55 上下摆，摆幅约 <b>±5 场</b>」。所以 55 胜这个「平均结果」并不代表你大概率就是 55 胜——真实结果会在 50～60 之间晃。</div></details>
+    <details><summary>③ 为什么算的时候用 55.5 而不是 56？</summary>
+      <div class="ans">因为「至少 56 次」是整数区间，把它当成连续的一条曲线时，要往左挪半个单位（从 55.5 开始）才对得上，这叫<b>连续性修正</b>。不修正也不算错，只是 56 那个位置会偏小一点。</div></details>
+  </section>
+
+  <footer>
+    <p><b>下一步：</b>拿到任何「胜率/成功率」说法，先算 np 和 √(np(1−p))，再看你想问的门槛在几个 σ 上——比读一堆回测结论快。</p>
+    <p><b>来源：</b>正态近似来自中心极限定理（大学《概率论与数理统计》）；本页的近似尾概率用误差函数 erf 的经典近似（Abramowitz &amp; Stegun 7.1.26）在浏览器里实算，并与精确二项分布并列显示，方便你对照精度。</p>
+  </footer>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+function lgamma(x) {
+  const g = 7, c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028,
+    771.32342877765313, -176.61502916214059, 12.507343278686905,
+    -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+  if (x < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * x)) - lgamma(1 - x);
+  x -= 1; let a = c[0]; const t = x + g + 0.5;
+  for (let i = 1; i < g + 2; i++) a += c[i] / (x + i);
+  return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
+}
+const logC = (n, k) => lgamma(n + 1) - lgamma(k + 1) - lgamma(n - k + 1);
+const pmf = (n, k, p) => Math.exp(logC(n, k) + k * Math.log(p) + (n - k) * Math.log(1 - p));
+function erf(x) { // Abramowitz & Stegun 7.1.26
+  const s = Math.sign(x); x = Math.abs(x);
+  const t = 1 / (1 + 0.3275911 * x);
+  const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+  return s * y;
+}
+const Phi = z => 0.5 * (1 + erf(z / Math.SQRT2));
+
+function render() {
+  const n = +$('n').value, p = +$('p').value / 100;
+  $('k').max = n;
+  const k = Math.min(+$('k').value, n); $('k').value = k;
+  $('nOut').textContent = n;
+  $('pOut').textContent = (p * 100).toFixed(0) + '%';
+  $('kOut').textContent = k;
+
+  const mean = n * p, sd = Math.sqrt(n * p * (1 - p));
+  const z = sd > 0 ? (k - 0.5 - mean) / sd : 0;
+  const approx = 1 - Phi(z);
+
+  $('mean').textContent = mean.toFixed(1);
+  $('sd').textContent = sd.toFixed(2);
+  $('z').textContent = (z >= 0 ? '+' : '') + z.toFixed(2) + 'σ';
+  $('approx').textContent = (approx * 100).toFixed(2) + '%';
+
+  let tail = 0; for (let i = k; i <= n; i++) tail += pmf(n, i, p);
+  $('exact').textContent = '同参数下精确二项分布给的答案是 ' + (tail * 100).toFixed(2) +
+    '%（近似 ' + (approx * 100).toFixed(2) + '%）—— 差 ' + (Math.abs(tail - approx) * 100).toFixed(2) + ' 个百分点，n 越大越接近。';
+
+  // 画钟形曲线 + 阴影
+  const cv = $('chart'), ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  if (sd <= 0) return;
+  const lo = mean - 4 * sd, hi = mean + 4 * sd;
+  const X = v => (v - lo) / (hi - lo) * W;
+  const Y = v => H - 20 - v * (H - 60);
+  const peak = 1 / (sd * Math.sqrt(2 * Math.PI));
+  const f = v => Math.exp(-((v - mean) ** 2) / (2 * sd * sd)) / (sd * Math.sqrt(2 * Math.PI));
+
+  // 阴影
+  ctx.beginPath(); ctx.moveTo(X(k), H - 20);
+  for (let v = k; v <= hi; v += (hi - lo) / 400) ctx.lineTo(X(v), Y(f(v)));
+  ctx.lineTo(X(hi), H - 20); ctx.closePath();
+  ctx.fillStyle = 'rgba(37,99,235,.22)'; ctx.fill();
+
+  // 曲线
+  ctx.beginPath();
+  for (let v = lo; v <= hi; v += (hi - lo) / 400) {
+    const y = Y(f(v));
+    if (v === lo) ctx.moveTo(X(v), y); else ctx.lineTo(X(v), y);
+  }
+  ctx.strokeStyle = '#2563EB'; ctx.lineWidth = 2.5; ctx.stroke();
+
+  // 均值线 + 门槛线
+  const line = (v, color, dash) => {
+    ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = 1.6;
+    ctx.setLineDash(dash || []); ctx.moveTo(X(v), 10); ctx.lineTo(X(v), H - 20); ctx.stroke(); ctx.setLineDash([]);
+  };
+  line(mean, '#94A3B8', [6, 6]);
+  line(k, '#D97706');
+}
+['n', 'p', 'k'].forEach(id => $(id).addEventListener('input', render));
+render();
+</script>
+</body>
+</html>

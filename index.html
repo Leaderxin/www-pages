@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="静态页站点：列出仓库 pages/ 下的每个静态页，查看简述与提交时间，删除与改简述都通过 GitHub 提交完成。">
+<title>静态页站点 · 文件管理</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主内容</a>
+
+<div class="shell">
+  <!-- ── 侧栏 ───────────────────────────────────────────────── -->
+  <aside class="sidebar" aria-label="站点导航">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.2l1.8 2.2h9A1.5 1.5 0 0 1 21 9.7v8.8A1.5 1.5 0 0 1 19.5 20h-15A1.5 1.5 0 0 1 3 18.5z"/></svg>
+      </span>
+      <div>
+        <div class="brand-name">静态页站点</div>
+        <div class="brand-sub">github.com/Leaderxin/www-pages</div>
+      </div>
+    </div>
+
+    <dl class="kpi" aria-label="概览">
+      <div class="kpi-row">
+        <dt>文件</dt>
+        <dd id="kpi-count">—</dd>
+      </div>
+      <div class="kpi-row">
+        <dt>总体积</dt>
+        <dd id="kpi-size">—</dd>
+      </div>
+      <div class="kpi-row">
+        <dt>最近更新</dt>
+        <dd id="kpi-newest">—</dd>
+      </div>
+    </dl>
+
+    <nav class="filters" aria-label="按类型筛选">
+      <p class="filters-title" id="filters-title">类型</p>
+      <ul id="filter-list" aria-labelledby="filters-title"></ul>
+    </nav>
+
+    <p class="sidebar-hint">
+      新增页面：把文件提交到仓库的 <code>pages/</code> 目录即可，GitHub Action 会自动重算清单。
+    </p>
+  </aside>
+
+  <!-- ── 主区 ───────────────────────────────────────────────── -->
+  <main class="main" id="main">
+    <header class="topbar">
+      <div class="topbar-text">
+        <h1 id="page-title">全部静态页</h1>
+        <p class="topbar-sub" id="page-sub">读取中…</p>
+      </div>
+      <div class="topbar-actions">
+        <div class="field">
+          <label class="sr-only" for="search">搜索名称或简述</label>
+          <span class="field-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+          </span>
+          <input id="search" type="search" placeholder="搜索名称或简述（按 / 聚焦）" autocomplete="off">
+        </div>
+        <div class="field field-select">
+          <label class="sr-only" for="sort">排序</label>
+          <select id="sort">
+            <option value="created_desc">创建时间 · 新→旧</option>
+            <option value="created_asc">创建时间 · 旧→新</option>
+            <option value="name_asc">名称 · A→Z</option>
+            <option value="size_desc">大小 · 大→小</option>
+          </select>
+        </div>
+        <button class="btn btn-ghost" id="refresh" type="button" aria-label="刷新列表">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6"/><path d="M20 4v7h-7"/></svg>
+          <span>刷新</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="table-wrap">
+      <table class="items" id="items">
+        <caption class="sr-only">静态页清单：名称、简述、类型、创建时间、大小与操作</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="col-name">名称</th>
+            <th scope="col" class="col-desc">简述</th>
+            <th scope="col" class="col-kind">类型</th>
+            <th scope="col" class="col-created">创建时间</th>
+            <th scope="col" class="col-size">大小</th>
+            <th scope="col" class="col-act">操作</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+
+      <div class="state" id="state-loading">
+        <span class="spinner" aria-hidden="true"></span>
+        <p>正在读取目录…</p>
+      </div>
+
+      <div class="state" id="state-empty" hidden>
+        <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.2l1.8 2.2h9A1.5 1.5 0 0 1 21 9.7v8.8A1.5 1.5 0 0 1 19.5 20h-15A1.5 1.5 0 0 1 3 18.5z"/></svg>
+        <p class="state-title">这个目录还没有静态页</p>
+        <p class="state-hint">把 <code>.html</code> / <code>.png</code> / <code>.csv</code> 文件提交到仓库的 <code>pages/</code> 目录，然后点右上角「刷新」。</p>
+      </div>
+
+      <div class="state" id="state-nomatch" hidden>
+        <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+        <p class="state-title">没有匹配的静态页</p>
+        <p class="state-hint">试试更短的词，或清空搜索框（按 <kbd>Esc</kbd>）。</p>
+        <button class="btn btn-ghost" id="clear-filter" type="button">清空筛选</button>
+      </div>
+    </div>
+
+    <p class="legend">
+      <span><b>创建时间</b>取该文件在 Git 里的首次提交时间，<b>最后修改</b>取最近一次提交；<b>简述</b>默认自动提取（HTML 标题与 meta、图片尺寸、CSV 行列数等），手写覆盖项写在仓库的 <code>meta.json</code> 里。</span>
+    </p>
+  </main>
+
+  <!-- ── 详情面板 ───────────────────────────────────────────── -->
+  <aside class="detail" id="detail" aria-label="所选文件详情" aria-live="polite">
+    <div class="detail-empty" id="detail-empty">
+      <p class="detail-empty-title">未选中文件</p>
+      <p class="detail-empty-hint">点表格里任意一行，这里显示完整信息与简述编辑。</p>
+    </div>
+
+    <div class="detail-body" id="detail-body" hidden>
+      <div class="detail-head">
+        <span class="kind-icon" id="d-icon" aria-hidden="true"></span>
+        <div>
+          <p class="detail-title" id="d-title">—</p>
+          <p class="detail-name" id="d-name">—</p>
+        </div>
+      </div>
+
+      <dl class="detail-grid">
+        <div><dt>创建时间</dt><dd id="d-created">—</dd></div>
+        <div><dt>最后修改</dt><dd id="d-modified">—</dd></div>
+        <div><dt>大小</dt><dd id="d-size">—</dd></div>
+        <div><dt>类型</dt><dd id="d-kind">—</dd></div>
+      </dl>
+
+      <div class="detail-block">
+        <label class="detail-label" for="d-desc">简述</label>
+        <textarea id="d-desc" rows="3" placeholder="写一句这页是干什么的"></textarea>
+        <div class="detail-desc-actions">
+          <button class="btn btn-primary btn-sm" id="d-save" type="button">复制 meta 片段</button>
+          <button class="btn btn-ghost btn-sm" id="d-reset" type="button">清空</button>
+          <a class="btn btn-ghost btn-sm" id="d-editmeta" target="_blank" rel="noopener"
+             href="https://github.com/Leaderxin/www-pages/edit/main/meta.json">编辑 meta.json</a>
+        </div>
+        <p class="detail-hint" id="d-desc-hint"></p>
+        <p class="detail-hint">静态站点没有服务端：改简述 = 复制片段 → 粘进 <code>meta.json</code> → Commit，稍等片刻本站自动更新。</p>
+      </div>
+
+      <div class="detail-actions">
+        <a class="btn btn-primary" id="d-open" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg>
+          <span>打开页面</span>
+        </a>
+        <button class="btn btn-danger" id="d-delete" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 13h10l1-13"/></svg>
+          <span>删除文件</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- ── 删除确认 ───────────────────────────────────────────── -->
+<div class="overlay" id="overlay" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title" aria-describedby="dlg-desc">
+    <h2 class="dialog-title" id="dlg-title">删除这个文件？</h2>
+    <p class="dialog-desc" id="dlg-desc">—</p>
+    <p class="dialog-note">确认后会打开 GitHub 的删除确认页：在那里 Commit 才会真正删除，本站约 1 分钟后生效；Git 历史里随时可以恢复。</p>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" id="dlg-cancel" type="button">保留文件</button>
+      <button class="btn btn-danger" id="dlg-confirm" type="button">去 GitHub 删除</button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<script src="/app.js"></script>
+</body>
+</html>

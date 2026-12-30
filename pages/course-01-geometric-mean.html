@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="高中数学『平均增长率』复习：为什么乘法的世界要用几何平均，附两个滑块的互动试算与 3 道小练习。">
+<title>复习 01 · 几何平均：为什么平均增长率要开方</title>
+<style>
+:root{
+  --primary:#2563EB; --primary-dark:#1D4ED8; --on-primary:#fff;
+  --accent:#D97706; --ok:#047857; --bad:#DC2626;
+  --bg:#F8FAFC; --fg:#0F172A; --card:#fff; --muted:#F1F5FD; --muted-fg:#475569;
+  --border:#E4ECFC; --radius:12px;
+  --font:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:16px;line-height:1.65;-webkit-text-size-adjust:100%}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 56px}
+header.top{display:flex;align-items:center;gap:10px;margin:6px 0 14px}
+.badge{background:var(--muted);color:var(--muted-fg);border-radius:999px;padding:3px 10px;font-size:12.5px}
+h1{font-size:22px;line-height:1.35;margin:0 0 6px}
+.lead{margin:0 0 18px;color:var(--muted-fg);font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin:0 0 16px}
+h2{font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+h2 .num{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--primary);color:var(--on-primary);font-size:13px;font-weight:700;flex:none}
+p{margin:0 0 10px}
+ul,ol{margin:0 0 10px;padding-left:22px}
+li{margin:4px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;background:var(--muted);color:var(--muted-fg);padding:1px 5px;border-radius:5px}
+.formula{background:var(--muted);border-left:3px solid var(--primary);border-radius:8px;padding:12px 14px;margin:12px 0;
+  font-family:ui-monospace,Menlo,monospace;font-size:14.5px;overflow-x:auto;white-space:pre}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}
+th,td{border-bottom:1px solid var(--border);padding:8px 10px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+thead th{background:var(--muted);color:var(--muted-fg);font-weight:600;font-size:12.5px}
+.panel{background:#FCFDFF;border:1px solid var(--border);border-radius:10px;padding:14px;margin:12px 0}
+.ctl{display:grid;gap:12px}
+.ctl label{display:flex;justify-content:space-between;font-size:13.5px;color:var(--muted-fg);gap:10px;align-items:center}
+.ctl input[type=range]{width:100%;accent-color:var(--primary);height:28px}
+.out{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
+.out div{background:var(--muted);border-radius:9px;padding:10px 12px}
+.out .k{font-size:12px;color:var(--muted-fg)}
+.out .v{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.bar{height:36px;display:flex;align-items:flex-end;gap:8px;margin-top:12px}
+.bar span{flex:1;background:var(--primary);border-radius:6px 6px 0 0;min-height:2px;position:relative}
+.bar span.bad{background:#93C5FD}
+.bar span em{position:absolute;top:-20px;left:0;right:0;text-align:center;font-size:11px;color:var(--muted-fg);font-style:normal}
+details{border:1px solid var(--border);border-radius:9px;padding:10px 12px;margin:8px 0;background:#fff}
+details[open]{background:#F9FBFF}
+summary{cursor:pointer;font-weight:600;font-size:14.5px}
+details .ans{margin-top:8px;font-size:14.5px;color:#111827}
+.key{background:#EFF6FF;border:1px solid #DBEAFE;border-radius:9px;padding:12px 14px;font-size:14.5px}
+.key b{color:var(--primary-dark)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:#ECFDF5;color:var(--ok);margin-left:6px}
+footer{margin-top:22px;font-size:12.5px;color:var(--muted-fg);line-height:1.7}
+a{color:var(--primary)}
+@media (max-width:520px){.out{grid-template-columns:1fr} h1{font-size:19px}}
+</style>
+</head>
+<body><div id="__list_back_bar" style="position:sticky;top:0;z-index:2147483647;display:flex;align-items:center;gap:10px;margin:0 0 4px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:#0F172A;color:#fff;box-shadow:0 2px 10px rgba(15,23,42,.18);font:600 14px/1 -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;"><a id="__list_back" href="../" style="display:inline-flex;align-items:center;gap:7px;color:#fff;text-decoration:none;padding:4px 2px;min-height:32px">← 返回列表</a><span style="margin-left:auto;font-weight:500;font-size:12.5px;color:#94A3B8">静态页站点</span></div>
+<div class="wrap">
+  <header class="top"><span class="badge">复习 01 / 3</span><span class="badge">高中必修 · 5 分钟</span></header>
+  <h1>几何平均：为什么「平均增长率」要开方，而不是相加除以 2</h1>
+  <p class="lead">这篇只解决一件事：连续两期涨跌，怎么算「平均每期涨多少」。看完你会明白，为什么文里那句「+50% 和 −50% 的平均不是 0%」是对的。</p>
+
+  <section class="card">
+    <h2><span class="num">1</span>先用一个反例</h2>
+    <p>你有 100 万，第一年 <b>+50%</b>，第二年 <b>−50%</b>。</p>
+    <ul>
+      <li>相加平均：<code>(+50% + −50%) ÷ 2 = 0%</code> —— 照这个说法，两年后应该还是 100 万。</li>
+      <li>真的算一遍：100 → 150 → <b>75 万</b>。</li>
+    </ul>
+    <p>差在哪？涨跌是<b>乘</b>上去的（×1.5 再 ×0.5），不是<b>加</b>上去的。<code>1.5 × 0.5 = 0.75</code>，所以是 75 万。<b>相加平均只在“加法世界”里成立</b>，一旦换成乘法，就得换工具。</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">2</span>正确的工具：几何平均</h2>
+    <p>两期增长 <code>a</code>、<code>b</code>，先各自变成乘数 <code>(1+a)</code>、<code>(1+b)</code>，把它们乘起来，再看「哪个数自己乘两次等于这个乘积」。那个数就是几何平均。</p>
+    <div class="formula">每期平均增长率 = √((1+a) × (1+b)) − 1
+
+例：+50% 与 −50%  →  √(1.5 × 0.5) − 1  =  √0.75 − 1  ≈  −13.4%</div>
+    <p>验证一下：<code>1 × (1 − 13.4%) × (1 − 13.4%) ≈ 0.75</code> —— 每期平均“缩水”13.4%，两期下来正好 0.75 倍，和真实结果对上了。</p>
+    <p>换成 n 期也是一样：<b>把 n 个乘数相乘、开 n 次方</b>，再减 1。开方/开 n 次方这件事，就是在“乘法世界”里求平均。</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">3</span>自己动手：拖两个滑块</h2>
+    <p>把两期的涨跌调一调，看三种答案各差多少。</p>
+    <div class="panel">
+      <div class="ctl">
+        <label for="a">第一期涨跌 <output id="aOut">+50%</output></label>
+        <input id="a" type="range" min="-60" max="100" step="5" value="50">
+        <label for="b">第二期涨跌 <output id="bOut">−50%</output></label>
+        <input id="b" type="range" min="-60" max="100" step="5" value="-50">
+      </div>
+      <div class="out">
+        <div><div class="k">相加平均（错）</div><div class="v" id="arith">—</div></div>
+        <div><div class="k">几何平均（对）</div><div class="v" id="geo">—</div></div>
+        <div><div class="k">100 万两年后</div><div class="v" id="end">—</div></div>
+      </div>
+      <div class="bar" id="bar" aria-hidden="true">
+        <span data-k="0"><em>起点</em></span><span data-k="1"><em>第一年后</em></span><span data-k="2"><em>第二年后</em></span>
+      </div>
+      <p id="hint" style="margin:10px 0 0;font-size:13.5px;color:var(--muted-fg)"></p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">4</span>记住这一句就够</h2>
+    <div class="key"><b>在乘法的世界里，“平均”就是开方。</b>看增速、看收益率、看缩放比例——只要是连续相乘的量，平均值一定要用几何平均；用相加平均去算，会系统性高估（而且波动越大，高估越多）。</div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">5</span>三道小练习</h2>
+    <details><summary>① 两年分别 +20%、+30%，平均每年涨多少？</summary>
+      <div class="ans">√(1.2 × 1.3) − 1 = √1.56 − 1 ≈ <b>24.9%</b>。（相加平均给的是 25%，差 0.1 个百分点——波动小时差得不多，所以更容易被忽略。）</div></details>
+    <details><summary>② 一年 +60%、一年 −25%，平均每年涨多少？</summary>
+      <div class="ans">√(1.6 × 0.75) − 1 = √1.2 − 1 ≈ <b>9.5%</b>。（相加平均是 17.5%——差距一下就大了。）</div></details>
+    <details><summary>③ 「每期平均 −13.4%，两期就是亏 25%」这句对吗？</summary>
+      <div class="ans"><b>对。</b>0.866 × 0.866 ≈ 0.75，也就是 100 万变 75 万。注意「每期 −13.4%」不等于「两年 −26.8%」（那是相加），而是 −25%（相乘）。</div></details>
+  </section>
+
+  <footer>
+    <p><b>下一步：</b>把这一页的公式套到你自己持仓的三年涨跌上，看看跟券商 App 显示的“年化”一不一样。</p>
+    <p><b>来源：</b>本文是概念复习，属数学恒等式，无需文献；对应高中必修「对数函数与指数增长」、选择性必修「统计与概率」里的平均增长率问题。数字均由页面内脚本实算。</p>
+  </footer>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const pct = x => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(1) + '%';
+
+function render() {
+  const a = +$('a').value / 100, b = +$('b').value / 100;
+  $('aOut').textContent = pct(a * 100);
+  $('bOut').textContent = pct(b * 100);
+  const arith = (a + b) / 2;
+  const geo = Math.sqrt((1 + a) * (1 + b)) - 1;
+  const end = (1 + a) * (1 + b);
+  $('arith').textContent = pct(arith * 100);
+  $('geo').textContent = pct(geo * 100);
+  $('end').textContent = (100 * end).toFixed(1) + ' 万';
+  const max = Math.max(1 + a, end, 1);
+  const vals = [1, 1 + a, end];
+  $('bar').querySelectorAll('span').forEach((el, i) => {
+    const h = Math.max(4, Math.round(vals[i] / max * 60));
+    el.style.height = h + 'px';
+    el.className = i === 2 && vals[2] < 1 ? 'bad' : '';
+  });
+  $('hint').textContent = Math.abs(arith - geo) > 0.005
+    ? '相加平均 ' + pct(arith*100) + ' 与几何平均 ' + pct(geo*100) + ' 差 ' + (Math.abs(arith-geo)*100).toFixed(1) + ' 个百分点 —— 这段差额就是「波动」吃掉的。'
+    : '这一组恰好没有波动，相加平均与几何平均相等 —— 这就是公式成立的那唯一一种情况。';
+}
+$('a').addEventListener('input', render);
+$('b').addEventListener('input', render);
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="二项分布复习：100 轮 55% 胜率，「恰好赢 55 次」和「至少赢 56 次」的概率怎么算。含可拖动的分布图与 3 道小练习。">
+<title>复习 02 · 二项分布：100 轮里赢 56 次的概率怎么算出来</title>
+<style>
+:root{
+  --primary:#2563EB; --primary-dark:#1D4ED8; --on-primary:#fff;
+  --accent:#D97706; --ok:#047857; --bad:#DC2626;
+  --bg:#F8FAFC; --fg:#0F172A; --card:#fff; --muted:#F1F5FD; --muted-fg:#475569;
+  --border:#E4ECFC; --radius:12px;
+  --font:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:16px;line-height:1.65;-webkit-text-size-adjust:100%}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 56px}
+header.top{display:flex;align-items:center;gap:10px;margin:6px 0 14px}
+.badge{background:var(--muted);color:var(--muted-fg);border-radius:999px;padding:3px 10px;font-size:12.5px}
+h1{font-size:22px;line-height:1.35;margin:0 0 6px}
+.lead{margin:0 0 18px;color:var(--muted-fg);font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin:0 0 16px}
+h2{font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+h2 .num{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--primary);color:var(--on-primary);font-size:13px;font-weight:700;flex:none}
+p{margin:0 0 10px}
+ul,ol{margin:0 0 10px;padding-left:22px}
+li{margin:4px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;background:var(--muted);color:var(--muted-fg);padding:1px 5px;border-radius:5px}
+.formula{background:var(--muted);border-left:3px solid var(--primary);border-radius:8px;padding:12px 14px;margin:12px 0;
+  font-family:ui-monospace,Menlo,monospace;font-size:14.5px;overflow-x:auto;white-space:pre}
+.panel{background:#FCFDFF;border:1px solid var(--border);border-radius:10px;padding:14px;margin:12px 0}
+.ctl{display:grid;gap:10px}
+.ctl label{display:flex;justify-content:space-between;font-size:13.5px;color:var(--muted-fg);gap:10px;align-items:center}
+.ctl input[type=range]{width:100%;accent-color:var(--primary);height:28px}
+canvas{width:100%;height:180px;display:block;margin-top:10px;background:#fff;border:1px solid var(--border);border-radius:9px}
+.out{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.out div{background:var(--muted);border-radius:9px;padding:10px 12px}
+.out .k{font-size:12px;color:var(--muted-fg)}
+.out .v{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+details{border:1px solid var(--border);border-radius:9px;padding:10px 12px;margin:8px 0;background:#fff}
+details[open]{background:#F9FBFF}
+summary{cursor:pointer;font-weight:600;font-size:14.5px}
+details .ans{margin-top:8px;font-size:14.5px;color:#111827}
+.key{background:#EFF6FF;border:1px solid #DBEAFE;border-radius:9px;padding:12px 14px;font-size:14.5px}
+.key b{color:var(--primary-dark)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}
+th,td{border-bottom:1px solid var(--border);padding:7px 10px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+thead th{background:var(--muted);color:var(--muted-fg);font-weight:600;font-size:12.5px}
+footer{margin-top:22px;font-size:12.5px;color:var(--muted-fg);line-height:1.7}
+a{color:var(--primary)}
+@media (max-width:520px){.out{grid-template-columns:1fr} h1{font-size:19px}}
+</style>
+</head>
+<body><div id="__list_back_bar" style="position:sticky;top:0;z-index:2147483647;display:flex;align-items:center;gap:10px;margin:0 0 4px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:#0F172A;color:#fff;box-shadow:0 2px 10px rgba(15,23,42,.18);font:600 14px/1 -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;"><a id="__list_back" href="../" style="display:inline-flex;align-items:center;gap:7px;color:#fff;text-decoration:none;padding:4px 2px;min-height:32px">← 返回列表</a><span style="margin-left:auto;font-weight:500;font-size:12.5px;color:#94A3B8">静态页站点</span></div>
+<div class="wrap">
+  <header class="top"><span class="badge">复习 02 / 3</span><span class="badge">高中理科 · 选择性必修三</span></header>
+  <h1>二项分布：100 轮里「恰好赢 55 次」「至少赢 56 次」各有多大概率</h1>
+  <p class="lead">上一篇里那个 46%，就是这一页的三个按钮算出来的。看完你能自己复算任何 n、p、k 的组合。</p>
+
+  <section class="card">
+    <h2><span class="num">1</span>问题长什么样</h2>
+    <p>做 100 次独立试验，每次成功概率都是 55%。问：成功<b>恰好 55 次</b>的概率是多少？成功<b>至少 56 次</b>的概率是多少？</p>
+    <p>「独立、每次概率相同、只看成功次数」——这三个条件凑齐，这类问题的答案有一个现成的名字：<b>二项分布</b>（书上也叫“n 次独立重复试验”）。</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">2</span>一个公式，三个零件</h2>
+    <p>算「恰好成功 k 次」的概率，只用乘三样东西：</p>
+    <div class="formula">P(恰好 k 次) = C(n, k) × p^k × (1−p)^(n−k)</div>
+    <ul>
+      <li><b>C(n, k)</b>：从 n 次里挑出哪 k 次成功，有多少种挑法（组合数，<code>C(100,55) ≈ 6.1×10²⁸</code>）。</li>
+      <li><b>p^k</b>：那 k 次成功，每次概率 p，连乘 k 次。</li>
+      <li><b>(1−p)^(n−k)</b>：剩下 n−k 次失败，每次概率 1−p，连乘。</li>
+    </ul>
+    <p>「至少 k 次」呢？把那之后的每一项都加起来：<code>P(X ≥ k) = P(X=k) + P(X=k+1) + … + P(X=n)</code>。</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">3</span>自己动手</h2>
+    <p>拖三个滑块，看分布形状和两个概率怎么变。蓝线以下是被你选中的那一段。</p>
+    <div class="panel">
+      <div class="ctl">
+        <label for="n">试验次数 n <output id="nOut">100</output></label>
+        <input id="n" type="range" min="5" max="200" step="5" value="100">
+        <label for="p">每次成功率 p <output id="pOut">55%</output></label>
+        <input id="p" type="range" min="5" max="95" step="1" value="55">
+        <label for="k">门槛 k（算「至少 k 次」） <output id="kOut">56</output></label>
+        <input id="k" type="range" min="0" max="200" step="1" value="56">
+      </div>
+      <canvas id="chart" width="1600" height="360"></canvas>
+      <div class="out">
+        <div><div class="k">P(恰好 k 次)</div><div class="v" id="pmf">—</div></div>
+        <div><div class="k">P(至少 k 次)</div><div class="v" id="tail">—</div></div>
+        <div><div class="k">平均成功次数 n×p</div><div class="v" id="mean">—</div></div>
+      </div>
+      <p id="hint" style="margin:10px 0 0;font-size:13.5px;color:var(--muted-fg)"></p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">4</span>对上上一篇的两个数字</h2>
+    <table>
+      <thead><tr><th>问题</th><th>答案</th></tr></thead>
+      <tbody>
+        <tr><td>n=100、p=0.55，恰好赢 55 次</td><td>8.0%</td></tr>
+        <tr><td>n=100、p=0.55，至少赢 56 次</td><td>46.1%</td></tr>
+        <tr><td>n=100、p=0.60，至少赢 56 次</td><td>82.1%</td></tr>
+      </tbody>
+    </table>
+    <p>最后一行值得多看两眼：胜率只从 55% 提到 60%，「不亏」的概率却从 46% 跳到 82%。这就是上一篇说的——那 5 个点的优势，全押时几乎被波动吃光了；只要多一点优势，翻盘的机会立刻变大。</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">5</span>记住这一句</h2>
+    <div class="key"><b>「恰好 k 次」= 挑次数 × 每次的概率连乘；「至少 k 次」= 把后面全加起来。</b>看到「n 次独立、每次概率相同」就直接套它，不用想别的。</div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">6</span>三道小练习</h2>
+    <details><summary>① n=100、p=0.55，P(恰好赢 55 次) 大约是多少？</summary>
+      <div class="ans"><b>8.0%</b>（0.0801）。注意它虽然是最可能的单一结果，但概率也只有 8%。</div></details>
+    <details><summary>② 同样条件下，P(至少赢 56 次) 是多少？用一句话说它为什么接近一半。</summary>
+      <div class="ans"><b>46.1%</b>。因为分布围绕「平均 55 次」对称摆开，波动幅度约 5 次，所以「不低于 56 次」正好切在中间，接近抛硬币。</div></details>
+    <details><summary>③ 若每轮成功率提到 60%，P(至少赢 56 次) 变成多少？这说明什么？</summary>
+      <div class="ans"><b>82.1%</b>。说明在「全押」这种乘法玩法里，胜率的每 1 个百分点都很贵——55% 只换到 46% 的胜算，60% 就换到 82%。</div></details>
+  </section>
+
+  <footer>
+    <p><b>下一步：</b>用滑块把 p 定在你自己策略的真实胜率上（别用回测好听的那个），看看「不亏」的概率是多少。</p>
+    <p><b>来源：</b>二项分布是标准教科书内容（人教 A 版《选择性必修第三册》第七章「随机变量及其分布」含二项分布）。本页数字由页面内脚本按组合数公式实算，与 Python <code>sum(comb(100,w)*p**w*(1-p)**(100-w))</code> 一致。</p>
+  </footer>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+// lgamma（Lanczos 近似）→ 组合数与二项概率都能在对数空间里算，n 到 200 不溢出
+function lgamma(x) {
+  const g = 7, c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028,
+    771.32342877765313, -176.61502916214059, 12.507343278686905,
+    -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+  if (x < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * x)) - lgamma(1 - x);
+  x -= 1;
+  let a = c[0]; const t = x + g + 0.5;
+  for (let i = 1; i < g + 2; i++) a += c[i] / (x + i);
+  return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
+}
+const logC = (n, k) => lgamma(n + 1) - lgamma(k + 1) - lgamma(n - k + 1);
+const pmf = (n, k, p) => Math.exp(logC(n, k) + k * Math.log(p) + (n - k) * Math.log(1 - p));
+
+function render() {
+  const n = +$('n').value, p = +$('p').value / 100;
+  $('k').max = n;
+  let k = Math.min(+$('k').value, n);
+  $('k').value = k;
+  $('nOut').textContent = n;
+  $('pOut').textContent = (p * 100).toFixed(0) + '%';
+  $('kOut').textContent = k;
+
+  const probs = Array.from({ length: n + 1 }, (_, i) => pmf(n, i, p));
+  const pk = probs[k] || 0;
+  let tail = 0; for (let i = k; i <= n; i++) tail += probs[i];
+
+  $('pmf').textContent = (pk * 100).toFixed(2) + '%';
+  $('tail').textContent = (tail * 100).toFixed(2) + '%';
+  $('mean').textContent = (n * p).toFixed(1);
+
+  // 画分布
+  const cv = $('chart'), ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  const maxP = Math.max(...probs);
+  const bw = W / (n + 1);
+  for (let i = 0; i <= n; i++) {
+    const h = Math.max(1, (probs[i] / maxP) * (H - 30));
+    ctx.fillStyle = i >= k ? '#2563EB' : '#BFDBFE';
+    ctx.fillRect(i * bw, H - h, Math.max(1, bw - 1), h);
+  }
+  // 门槛竖线
+  const x = k * bw + bw / 2;
+  ctx.strokeStyle = '#D97706'; ctx.lineWidth = 2; ctx.beginPath();
+  ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  // 均值刻度
+  const xi = n * p * bw + bw / 2;
+  ctx.strokeStyle = '#94A3B8'; ctx.setLineDash([6, 6]); ctx.beginPath();
+  ctx.moveTo(xi, 0); ctx.lineTo(xi, H); ctx.stroke(); ctx.setLineDash([]);
+
+  $('hint').textContent = k > n * p
+    ? '门槛 ' + k + ' 高于平均值 ' + (n * p).toFixed(1) + '，橙色线右侧的面积就是「至少 k 次」的概率。'
+    : '门槛 ' + k + ' 不高于平均值 ' + (n * p).toFixed(1) + '，此时「至少 k 次」的概率偏大。';
+}
+['n', 'p', 'k'].forEach(id => $(id).addEventListener('input', render));
+render();
+</script>
+</body>
+</html>

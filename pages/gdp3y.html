@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="ECharts 交互散点图：2023–2025 年中国 31 省 GDP 总量与名义增速，可切换年份、叠加年份对照、悬停查看明细。">
+<title>2023–2025 年中国 31 省 GDP 总量与名义增速</title>
+<style>
+  :root { --ink:#1f2328; --muted:#666; --line:#e5e7eb; --blue:#1F5AA8; --orange:#D2691E; }
+  * { box-sizing: border-box; }
+  html, body { overflow-x: hidden; }
+  body { margin:0; padding:14px 12px 40px; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+         color:var(--ink); background:#fafbfc; -webkit-text-size-adjust:100%; }
+  h1 { font-size:18px; margin:6px 0 2px; line-height:1.4; }
+  .sub { color:var(--muted); font-size:12.5px; margin-bottom:12px; }
+  .ctrl { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:10px 0 4px; }
+  .ctrl button { border:1px solid var(--line); background:#fff; color:var(--ink); padding:7px 14px; border-radius:999px;
+                 font-size:14px; cursor:pointer; }
+  .ctrl button.on { background:var(--blue); border-color:var(--blue); color:#fff; }
+  .ctrl label { font-size:12.5px; color:var(--muted); display:flex; align-items:center; gap:5px; }
+  #chart { width:100%; height:78vh; min-height:420px; background:#fff; border:1px solid var(--line); border-radius:10px; margin-top:8px; }
+  .note { font-size:12px; color:var(--muted); line-height:1.65; margin-top:10px; }
+  .tablewrap { margin-top:16px; overflow-x:auto; background:#fff; border:1px solid var(--line); border-radius:10px; }
+  table { border-collapse:collapse; width:100%; font-size:13px; min-width:520px; }
+  th, td { padding:6px 8px; border-bottom:1px solid #f1f2f4; text-align:right; white-space:nowrap; }
+  th:first-child, td:first-child { text-align:left; position:sticky; left:0; background:#fff; }
+  thead th { background:#f6f8fa; font-weight:600; color:#333; }
+  td.neg { color:var(--orange); }
+  .legend { font-size:12px; color:var(--muted); margin-top:6px; }
+</style>
+</head>
+<body><div id="__list_back_bar" style="position:sticky;top:0;z-index:2147483647;display:flex;align-items:center;gap:10px;margin:0 0 4px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:#0F172A;color:#fff;box-shadow:0 2px 10px rgba(15,23,42,.18);font:600 14px/1 -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;"><a id="__list_back" href="../" style="display:inline-flex;align-items:center;gap:7px;color:#fff;text-decoration:none;padding:4px 2px;min-height:32px">← 返回列表</a><span style="margin-left:auto;font-weight:500;font-size:12.5px;color:#94A3B8">静态页站点</span></div>
+<h1>2023–2025 年中国 31 省 GDP 总量与名义增速</h1>
+<div class="sub">横轴＝当年 GDP 总量（万亿元，对数刻度）· 纵轴＝名义同比增速 · 点越大体量越大 · <b>悬停/点按看详情，滚轮或双指可缩放、拖拽平移</b>（移动端若标签挤住，放大即可看清每个省）</div>
+
+<div class="ctrl" id="years"></div>
+<div class="ctrl">
+  <label><input type="checkbox" id="ghost"> 叠加其余年份（半透明对照）</label>
+</div>
+<div id="chart"></div>
+<div class="legend" id="legendline"></div>
+
+<div class="note" id="note"></div>
+
+<div class="tablewrap">
+  <table id="tbl"></table>
+</div>
+
+<script>
+const DATA = {"years": ["2023", "2024", "2025"], "rows": [{"name": "广东", "gdp": {"2023": 13.7905, "2024": 14.1489, "2025": 14.5847}, "nom": {"2023": 4.04, "2024": 2.6, "2025": 3.08}, "rank": {"2023": 1, "2024": 1, "2025": 1}}, {"name": "江苏", "gdp": {"2023": 13.0924, "2024": 13.6697, "2025": 14.2352}, "nom": {"2023": 5.11, "2024": 4.41, "2025": 4.14}, "rank": {"2023": 2, "2024": 2, "2025": 2}}, {"name": "山东", "gdp": {"2023": 9.4206, "2024": 9.8407, "2025": 10.3198}, "nom": {"2023": 5.24, "2024": 4.46, "2025": 4.87}, "rank": {"2023": 3, "2024": 3, "2025": 3}}, {"name": "浙江", "gdp": {"2023": 8.562, "2024": 9.0007, "2025": 9.4545}, "nom": {"2023": 6.0, "2024": 5.12, "2025": 5.04}, "rank": {"2023": 4, "2024": 4, "2025": 4}}, {"name": "四川", "gdp": {"2023": 6.1353, "2024": 6.4538, "2025": 6.7665}, "nom": {"2023": 6.5, "2024": 5.19, "2025": 4.85}, "rank": {"2023": 5, "2024": 5, "2025": 5}}, {"name": "河南", "gdp": {"2023": 6.0628, "2024": 6.3557, "2025": 6.6633}, "nom": {"2023": 3.1, "2024": 4.83, "2025": 4.84}, "rank": {"2023": 6, "2024": 6, "2025": 6}}, {"name": "湖北", "gdp": {"2023": 5.6794, "2024": 5.9644, "2025": 6.2661}, "nom": {"2023": 6.27, "2024": 5.02, "2025": 5.06}, "rank": {"2023": 7, "2024": 7, "2025": 7}}, {"name": "福建", "gdp": {"2023": 5.4802, "2024": 5.7477, "2025": 6.0199}, "nom": {"2023": 5.19, "2024": 4.88, "2025": 4.74}, "rank": {"2023": 8, "2024": 8, "2025": 8}}, {"name": "上海", "gdp": {"2023": 5.1405, "2024": 5.3759, "2025": 5.6709}, "nom": {"2023": 5.78, "2024": 4.58, "2025": 5.49}, "rank": {"2023": 9, "2024": 9, "2025": 9}}, {"name": "湖南", "gdp": {"2023": 5.0667, "2024": 5.3085, "2025": 5.5309}, "nom": {"2023": 5.65, "2024": 4.77, "2025": 4.19}, "rank": {"2023": 10, "2024": 10, "2025": 10}}, {"name": "安徽", "gdp": {"2023": 4.8228, "2024": 5.0647, "2025": 5.2989}, "nom": {"2023": 5.94, "2024": 5.02, "2025": 4.62}, "rank": {"2023": 11, "2024": 11, "2025": 11}}, {"name": "北京", "gdp": {"2023": 4.7354, "2024": 4.967, "2025": 5.2073}, "nom": {"2023": 4.71, "2024": 4.89, "2025": 4.84}, "rank": {"2023": 12, "2024": 12, "2025": 12}}, {"name": "河北", "gdp": {"2023": 4.566, "2024": 4.7448, "2025": 4.9305}, "nom": {"2023": 5.7, "2024": 3.92, "2025": 3.91}, "rank": {"2023": 13, "2024": 13, "2025": 13}}, {"name": "陕西", "gdp": {"2023": 3.3977, "2024": 3.5437, "2025": 3.6551}, "nom": {"2023": 2.85, "2024": 4.3, "2025": 3.14}, "rank": {"2023": 14, "2024": 14, "2025": 14}}, {"name": "江西", "gdp": {"2023": 3.2677, "2024": 3.4228, "2025": 3.602}, "nom": {"2023": 3.51, "2024": 4.75, "2025": 5.24}, "rank": {"2023": 15, "2024": 15, "2025": 15}}, {"name": "重庆", "gdp": {"2023": 3.0614, "2024": 3.2047, "2025": 3.3758}, "nom": {"2023": 6.4, "2024": 4.68, "2025": 5.34}, "rank": {"2023": 17, "2024": 17, "2025": 16}}, {"name": "辽宁", "gdp": {"2023": 3.139, "2024": 3.2541, "2025": 3.3183}, "nom": {"2023": 5.55, "2024": 3.67, "2025": 1.97}, "rank": {"2023": 16, "2024": 16, "2025": 17}}, {"name": "云南", "gdp": {"2023": 3.0596, "2024": 3.1423, "2025": 3.2766}, "nom": {"2023": 4.42, "2024": 2.7, "2025": 4.27}, "rank": {"2023": 18, "2024": 18, "2025": 18}}, {"name": "广西", "gdp": {"2023": 2.7502, "2024": 2.8694, "2025": 2.9727}, "nom": {"2023": 4.1, "2024": 4.34, "2025": 3.6}, "rank": {"2023": 19, "2024": 19, "2025": 19}}, {"name": "内蒙古", "gdp": {"2023": 2.5021, "2024": 2.6337, "2025": 2.671}, "nom": {"2023": 5.15, "2024": 5.26, "2025": 1.42}, "rank": {"2023": 21, "2024": 20, "2025": 20}}, {"name": "山西", "gdp": {"2023": 2.6051, "2024": 2.5354, "2025": 2.5496}, "nom": {"2023": 1.55, "2024": -2.68, "2025": 0.56}, "rank": {"2023": 20, "2024": 21, "2025": 21}}, {"name": "贵州", "gdp": {"2023": 2.1514, "2024": 2.2646, "2025": 2.3562}, "nom": {"2023": 4.54, "2024": 5.26, "2025": 4.05}, "rank": {"2023": 22, "2024": 22, "2025": 22}}, {"name": "新疆", "gdp": {"2023": 1.9603, "2024": 2.0492, "2025": 2.1462}, "nom": {"2023": 5.68, "2024": 4.54, "2025": 4.73}, "rank": {"2023": 23, "2024": 23, "2025": 23}}, {"name": "天津", "gdp": {"2023": 1.7212, "2024": 1.7931, "2025": 1.854}, "nom": {"2023": 3.76, "2024": 4.18, "2025": 3.39}, "rank": {"2023": 24, "2024": 24, "2025": 24}}, {"name": "黑龙江", "gdp": {"2023": 1.6471, "2024": 1.6478, "2025": 1.6878}, "nom": {"2023": 0.68, "2024": 0.04, "2025": 2.43}, "rank": {"2023": 25, "2024": 25, "2025": 25}}, {"name": "吉林", "gdp": {"2023": 1.3943, "2024": 1.4305, "2025": 1.4974}, "nom": {"2023": 6.26, "2024": 2.6, "2025": 4.68}, "rank": {"2023": 26, "2024": 26, "2025": 26}}, {"name": "甘肃", "gdp": {"2023": 1.2346, "2024": 1.302, "2025": 1.3698}, "nom": {"2023": 6.86, "2024": 5.47, "2025": 5.2}, "rank": {"2023": 27, "2024": 27, "2025": 27}}, {"name": "海南", "gdp": {"2023": 0.759, "2024": 0.7973, "2025": 0.8109}, "nom": {"2023": 9.8, "2024": 5.04, "2025": 1.71}, "rank": {"2023": 28, "2024": 28, "2025": 28}}, {"name": "宁夏", "gdp": {"2023": 0.5369, "2024": 0.552, "2025": 0.5696}, "nom": {"2023": 3.88, "2024": 2.82, "2025": 3.19}, "rank": {"2023": 29, "2024": 29, "2025": 29}}, {"name": "青海", "gdp": {"2023": 0.3849, "2024": 0.3966, "2025": 0.4122}, "nom": {"2023": 4.67, "2024": 3.02, "2025": 3.94}, "rank": {"2023": 30, "2024": 30, "2025": 30}}, {"name": "西藏", "gdp": {"2023": 0.2533, "2024": 0.2789, "2025": 0.3032}, "nom": {"2023": 13.31, "2024": 10.11, "2025": 8.7}, "rank": {"2023": 31, "2024": 31, "2025": 31}}], "national": {"2023": 4.88, "2024": 4.16, "2025": 3.99}};
+let currentYear = DATA.years[DATA.years.length - 1];
+let showGhost = false;
+
+const CDNS = [
+  "https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js",
+  "https://cdn.bootcdn.net/ajax/libs/echarts/5.5.0/echarts.min.js",
+  "https://unpkg.com/echarts@5.5.0/dist/echarts.min.js",
+  "https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"
+];
+function loadEcharts(i, done) {
+  if (window.echarts) return done();
+  if (i >= CDNS.length) { document.getElementById("chart").innerHTML =
+      '<div style="padding:24px;font-size:14px;color:#c00">ECharts 脚本加载失败（网络被拦截）。图表数据见下方表格。</div>'; return; }
+  const s = document.createElement("script");
+  s.src = CDNS[i];
+  s.onload = () => done();
+  s.onerror = () => loadEcharts(i + 1, done);
+  document.head.appendChild(s);
+}
+
+const narrow = window.innerWidth < 760;
+// 窄屏（手机）只给体量前 12 与增速极值写名称标签，其余点可点击查看；宽屏全部标名
+const DENSE = (() => {
+  const y0 = DATA.years[DATA.years.length - 1];
+  const byGdp = [...DATA.rows].sort((a, b) => b.gdp[y0] - a.gdp[y0]).slice(0, 4).map(r => r.name);
+  const byNom = [...DATA.rows].sort((a, b) => b.nom[y0] - a.nom[y0]);
+  return byGdp.concat([byNom[0].name, byNom[byNom.length - 1].name]);
+})();
+
+function yearSeries(year, ghost) {
+  const nat = DATA.national[year];
+  const pts = DATA.rows.map(r => ({
+    value: [r.gdp[year], r.nom[year]],
+    name: r.name,
+    rank: r.rank[year]
+  }));
+  return {
+    name: year + (ghost ? "（对照）" : ""),
+    type: "scatter",
+    data: pts.map(d => narrow && !DENSE.includes(d.name) ? d : Object.assign({}, d, {
+      label: { position: d.rank % 2 ? "top" : "bottom" }
+    })),
+    symbolSize: v => (narrow ? 0.6 : 1) * (8 + 3.2 * Math.log10(v[0] * 4 + 2) * 3),
+    itemStyle: {
+      color: ghost ? "rgba(31,90,168,0.18)" : (v => v.value[1] >= nat ? "#1F5AA8" : "#D2691E"),
+      borderColor: ghost ? "rgba(31,90,168,0.25)" : "#fff",
+      borderWidth: ghost ? 0 : 1,
+      opacity: ghost ? 1 : 0.85
+    },
+    label: {
+      show: !ghost,
+      position: "top",
+      fontSize: narrow ? 10 : 11,
+      color: "#333",
+      distance: 4,
+      formatter: p => (narrow && !DENSE.includes(p.name)) ? "" : p.name
+    },
+    labelLayout: { moveOverlap: "shiftY", hideOverlap: true },
+    emphasis: { scale: 1.35, label: { fontWeight: "bold" } },
+    markLine: ghost ? undefined : {
+      silent: true,
+      symbol: "none",
+      lineStyle: { color: "#888", type: "dashed", width: 1 },
+      label: { formatter: "全国名义 " + nat.toFixed(2) + "%", fontSize: 11, color: "#555", position: "insideStartTop", backgroundColor: "rgba(255,255,255,0.86)", padding: [2, 5], borderRadius: 3 },
+      data: [{ yAxis: nat }]
+    },
+    z: ghost ? 2 : 3
+  };
+}
+
+function buildOption() {
+  const series = [];
+  if (showGhost) {
+    DATA.years.forEach(y => { if (y !== currentYear) series.push(yearSeries(y, true)); });
+  }
+  series.push(yearSeries(currentYear, false));
+  return {
+    animationDuration: 500,
+    dataZoom: [
+      { type: "inside", xAxisIndex: 0, filterMode: "none" },
+      { type: "inside", yAxisIndex: 0, filterMode: "none" }
+    ],
+    grid: { left: 42, right: 26, top: 34, bottom: 46 },
+    tooltip: {
+      trigger: "item",
+      confine: true,
+      formatter: p => {
+        const r = DATA.rows.find(x => x.name === p.name);
+        const nat = DATA.national[currentYear];
+        const gap = (r.nom[currentYear] - nat).toFixed(2);
+        return "<b>" + p.name + "</b>　" + currentYear + " 年<br/>" +
+          "GDP 总量：" + r.gdp[currentYear].toFixed(2) + " 万亿元（第 " + r.rank[currentYear] + " 位）<br/>" +
+          "名义同比：" + r.nom[currentYear].toFixed(2) + "%（全国 " + nat.toFixed(2) + "%，" +
+          (gap >= 0 ? "+" : "") + gap + " 个百分点）<br/>" +
+          "三年名义：" + DATA.years.map(y => y + " " + r.nom[y].toFixed(2) + "%").join("　");
+      }
+    },
+    xAxis: {
+      type: "log",
+      name: "GDP 总量（万亿元，对数刻度）",
+      nameLocation: "middle",
+      nameGap: 28,
+      nameTextStyle: { fontSize: 11, color: "#666" },
+      min: 0.25, max: 20,
+      axisLabel: { formatter: v => v, fontSize: 11 },
+      splitLine: { lineStyle: { color: "#f0f0f0" } }
+    },
+    yAxis: {
+      type: "value",
+      name: "名义同比（%）",
+      nameTextStyle: { fontSize: 11, color: "#666" },
+      axisLabel: { formatter: "{value}%" , fontSize: 11 },
+      splitLine: { lineStyle: { type: "dotted", color: "#e8e8e8" } }
+    },
+    series: series
+  };
+}
+
+let chart;
+function render() {
+  chart.setOption(buildOption(), true);
+  document.getElementById("legendline").innerText =
+    currentYear + " 年 · 蓝色＝名义增速不低于全国（" + DATA.national[currentYear].toFixed(2) + "%），橙色＝低于全国" +
+    (narrow ? " · 手机屏只标 6 个省名，其余点按住/点按可看详情，完整名单见下表" : "");
+  renderTable();
+}
+
+function renderTable() {
+  let html = "<thead><tr><th>省份</th>";
+  DATA.years.forEach(y => { html += "<th>" + y + " GDP（万亿）</th><th>" + y + " 名义</th>"; });
+  html += "</tr></thead><tbody>";
+  const sorted = [...DATA.rows].sort((a, b) => b.gdp[currentYear] - a.gdp[currentYear]);
+  sorted.forEach(r => {
+    html += "<tr><td>" + r.name + "</td>";
+    DATA.years.forEach(y => {
+      const neg = r.nom[y] < 0 ? ' class="neg"' : "";
+      html += "<td>" + r.gdp[y].toFixed(2) + "</td><td" + neg + ">" + r.nom[y].toFixed(2) + "%</td>";
+    });
+    html += "</tr>";
+  });
+  html += '<tr><td>全国</td>';
+  DATA.years.forEach(y => { html += "<td>—</td><td>" + DATA.national[y].toFixed(2) + "%</td>"; });
+  html += "</tr></tbody>";
+  document.getElementById("tbl").innerHTML = html;
+}
+
+function renderControls() {
+  const box = document.getElementById("years");
+  box.innerHTML = "";
+  DATA.years.forEach(y => {
+    const b = document.createElement("button");
+    b.textContent = y + " 年";
+    b.className = y === currentYear ? "on" : "";
+    b.onclick = () => { currentYear = y; renderControls(); render(); };
+    box.appendChild(b);
+  });
+  document.getElementById("note").innerHTML =
+    "数据来源：各省（自治区、直辖市）统计局年度数据（含第五次全国经济普查对 2023 年数据的修订），经维基百科 " +
+    `<a href='https://en.wikipedia.org/wiki/List_of_Chinese_provincial-level_divisions_by_GDP' target='_blank'>List of Chinese provincial-level divisions by GDP</a> ` +
+    "汇总；2025 年数值已与<a href='http://yjs.nx.gov.cn/jcck/202611/t20261110_5395437.html' target='_blank'>宁夏政府研究室《2025 年全国各省经济数据统计简析》</a>附表逐省核对一致，全国合计 140.19 万亿元。不含港澳台。<br/>" +
+    "口径：<b>名义增速＝当年价 GDP 的同比</b>（含价格因素），与统计公报常用的<b>实际增速</b>（不变价）不同——2025 年有 26 个省份名义增速低于实际增速，即 GDP 平减指数为负；两个口径的排名不可混用。";
+}
+
+loadEcharts(0, () => {
+  chart = echarts.init(document.getElementById("chart"));
+  renderControls();
+  render();
+  document.getElementById("ghost").onchange = e => { showGhost = e.target.checked; render(); };
+  window.addEventListener("resize", () => chart.resize());
+});
+</script>
+</body>
+</html>
