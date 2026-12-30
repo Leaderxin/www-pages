@@ -1,9 +1,9 @@
 {
  "count": 4,
- "total_size": 52763,
- "total_size_human": "51.5 KB",
- "newest": "2026-12-30 10:24",
- "generated_at": "2026-12-30 10:24",
+ "total_size": 55001,
+ "total_size_human": "53.7 KB",
+ "newest": "2026-12-30 13:45",
+ "generated_at": "2026-12-30 13:46",
  "items": [
   {
    "name": "course-01-geometric-mean.html",
@@ -41,12 +41,12 @@
    "description": "把二项分布当钟形曲线：均值 np、标准差 √(np(1−p))，用几个 σ 估概率，并与精确值并排对照 + 3 道小练习。",
    "kind": "html",
    "kind_label": "HTML 页面",
-   "size": 13317,
-   "size_human": "13.0 KB",
+   "size": 15555,
+   "size_human": "15.2 KB",
    "created_ts": 1798626257.0,
    "created": "2026-12-30 10:24",
-   "modified_ts": 1798626257.0,
-   "modified": "2026-12-30 10:24",
+   "modified_ts": 1798638341.0,
+   "modified": "2026-12-30 13:45",
    "url": "pages/course-03-normal-approx.html",
    "has_meta": true
   },
