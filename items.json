@@ -1,9 +1,9 @@
 {
- "count": 4,
- "total_size": 55001,
- "total_size_human": "53.7 KB",
- "newest": "2026-12-30 13:45",
- "generated_at": "2026-12-30 13:46",
+ "count": 5,
+ "total_size": 69003,
+ "total_size_human": "67.4 KB",
+ "newest": "2026-12-30 14:10",
+ "generated_at": "2026-12-30 14:10",
  "items": [
   {
    "name": "course-01-geometric-mean.html",
@@ -41,12 +41,12 @@
    "description": "把二项分布当钟形曲线：均值 np、标准差 √(np(1−p))，用几个 σ 估概率，并与精确值并排对照 + 3 道小练习。",
    "kind": "html",
    "kind_label": "HTML 页面",
-   "size": 15555,
-   "size_human": "15.2 KB",
+   "size": 16029,
+   "size_human": "15.7 KB",
    "created_ts": 1798626257.0,
    "created": "2026-12-30 10:24",
-   "modified_ts": 1798638341.0,
-   "modified": "2026-12-30 13:45",
+   "modified_ts": 1798639834.0,
+   "modified": "2026-12-30 14:10",
    "url": "pages/course-03-normal-approx.html",
    "has_meta": true
   },
@@ -63,6 +63,21 @@
    "modified_ts": 1798626257.0,
    "modified": "2026-12-30 10:24",
    "url": "pages/gdp3y.html",
+   "has_meta": false
+  },
+  {
+   "name": "normal-table.html",
+   "title": "标准正态分布表 Φ(z) + 查表器",
+   "description": "标准正态分布表 Φ(z)（z = 0.00–3.99）＋可交互查表器：输入 z 出概率、输入概率反查 z，附对称性与常用锚点。",
+   "kind": "html",
+   "kind_label": "HTML 页面",
+   "size": 13528,
+   "size_human": "13.2 KB",
+   "created_ts": 1798639829.0,
+   "created": "2026-12-30 14:10",
+   "modified_ts": 1798639829.0,
+   "modified": "2026-12-30 14:10",
+   "url": "pages/normal-table.html",
    "has_meta": false
   }
  ]
